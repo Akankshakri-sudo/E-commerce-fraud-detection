@@ -1,0 +1,115 @@
+# =============================================================
+# Rule-Based Risk Engine Configuration
+# -------------------------------------------------------------
+# All rule weights, thresholds and risk-level cut-offs live here
+# so that business logic is never hard-coded in application code.
+# Score = sum of triggered rule points, capped at max_score.
+# =============================================================
+
+engine:
+  name: "rule-based-risk-engine"
+  version: "1.0.0"
+  max_score: 100
+
+# Risk level cut-offs (inclusive lower bound)
+risk_levels:
+  LOW:
+    min: 0
+    max: 30
+  MEDIUM:
+    min: 31
+    max: 60
+  HIGH:
+    min: 61
+    max: 100
+
+# Cap applied to the behavioral-evidence group of rules so that a
+# single customer attribute cannot alone push a case to HIGH.
+behavioral_cap: 45
+
+# Customer-level rollup scoring (used for the Customer Risk page).
+# Scores cumulative behaviour; a customer score is an investigation-priority
+# signal, never an automatic blocking decision.
+customer_rules:
+  - id: customer_high_return_rate
+    description: "Customer return rate is elevated"
+    points: 30
+    threshold: 0.50
+    reason: "Return rate of {return_rate_pct:.0f}% across {delivered_orders} delivered orders"
+  - id: customer_suspicious_history
+    description: "Customer has multiple prior suspicious returns"
+    points: 25
+    threshold: 2
+    reason: "{suspicious_return_count} previous suspicious returns"
+  - id: customer_mismatch_history
+    description: "Customer has multiple product-mismatch returns"
+    points: 20
+    threshold: 3
+    reason: "{product_mismatch_count} product-mismatch returns"
+  - id: customer_high_value_returns
+    description: "Customer has several high-value returns"
+    points: 15
+    threshold: 3
+    reason: "{high_value_return_count} high-value returns"
+  - id: customer_new_account_active
+    description: "Young account with high return activity"
+    points: 10
+    account_age_days: 90
+    return_rate_threshold: 0.30
+    reason: "Account only {account_age_days} days old with elevated return activity"
+
+rules:
+  - id: product_mismatch
+    description: "Returned product differs from the ordered product"
+    points: 35
+    reason: "Returned product does not match the ordered product"
+
+  - id: large_price_difference
+    description: "Ordered item is significantly more valuable than the returned item"
+    points: 20
+    threshold_pct: 40.0        # price_difference_pct >= threshold_pct
+    strong_threshold_pct: 70.0 # qualifies for the 'severe' wording
+    reason: "Returned item value is {price_difference_pct:.0f}% lower than ordered item"
+
+  - id: high_return_rate
+    description: "Customer's historical return rate is elevated"
+    points: 20
+    threshold: 0.50            # return_rate >= 50%
+    strong_threshold: 0.75
+    reason: "Customer return rate is {return_rate_pct:.0f}%"
+
+  - id: previous_suspicious_returns
+    description: "Customer has prior returns that were flagged suspicious"
+    points: 15
+    threshold: 2               # prev_suspicious_count >= threshold
+    reason: "Customer has {previous_suspicious_returns} previous suspicious returns"
+
+  - id: short_return_interval
+    description: "Return initiated unusually soon after delivery"
+    points: 10
+    threshold_days: 2          # days_to_return <= threshold_days
+    reason: "Return initiated within {days_to_return} day(s) of delivery"
+
+  - id: high_value_return
+    description: "Refund amount is high relative to the platform's typical return"
+    points: 10
+    threshold_amount: 20000    # INR
+    reason: "High-value return (refund of {refund_amount:,.0f} INR)"
+
+  - id: refund_exceeds_paid
+    description: "Refund amount exceeds the amount actually paid for the item"
+    points: 15
+    reason: "Refund amount exceeds the price paid for the ordered item"
+
+  - id: new_account_high_value
+    description: "Young account combined with a high-value return"
+    points: 10
+    account_age_days: 90
+    threshold_amount: 10000
+    reason: "Account is only {account_age_days} days old with a {refund_amount:,.0f} INR return"
+
+# Messaging: the platform never declares fraud by itself.
+messages:
+  high: "Potentially suspicious return — investigation recommended."
+  medium: "Return shows some risk signals — review recommended."
+  low: "No significant risk signals detected."

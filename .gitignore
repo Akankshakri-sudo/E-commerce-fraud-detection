@@ -1,0 +1,41 @@
+# --- Environment / secrets ---
+.env
+*.env
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# --- Node ---
+node_modules/
+dist/
+.vite/
+
+# --- Data (large generated files; regenerate via scripts) ---
+data/raw/*.csv
+data/processed/*.csv
+data/processed/*.db
+data/processed/quarantine/*.csv
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# --- ML artifacts ---
+ml_models/*.joblib
+ml_models/*.pkl
+
+# --- Notebooks ---
+.ipynb_checkpoints/
+
+# --- OS / IDE ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

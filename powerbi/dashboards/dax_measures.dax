@@ -1,0 +1,66 @@
+// ============================================================================
+// DAX MEASURES LIBRARY - E-COMMERCE RETURN FRAUD DETECTION & ANALYTICS
+// ============================================================================
+
+// 1. Total Orders
+Total Orders = COUNTROWS(orders)
+
+// 2. Completed / Delivered Orders
+Delivered Orders = CALCULATE(COUNTROWS(orders), orders[order_status] = "DELIVERED")
+
+// 3. Total Returns
+Total Returns = COUNTROWS(returns)
+
+// 4. Return Rate %
+Return Rate % = 
+DIVIDE([Total Returns], [Delivered Orders], 0) * 100
+
+// 5. Potentially Suspicious Returns
+Potentially Suspicious Returns = 
+CALCULATE(
+    COUNTROWS(fraud_cases),
+    fraud_cases[risk_level] IN {"MEDIUM", "HIGH"}
+)
+
+// 6. High Risk Returns Count
+High Risk Returns = 
+CALCULATE(
+    COUNTROWS(fraud_cases),
+    fraud_cases[risk_level] = "HIGH"
+)
+
+// 7. Suspicious Return Rate %
+Suspicious Return Rate % = 
+DIVIDE([Potentially Suspicious Returns], [Total Returns], 0) * 100
+
+// 8. Product Mismatch Count
+Product Mismatch Returns = 
+CALCULATE(
+    COUNTROWS(returns),
+    returns[ordered_product_id] <> returns[returned_product_id]
+)
+
+// 9. Product Mismatch Rate %
+Product Mismatch Rate % = 
+DIVIDE([Product Mismatch Returns], [Total Returns], 0) * 100
+
+// 10. Potentially Suspicious Refund Exposure
+Potentially Suspicious Refund Exposure = 
+CALCULATE(
+    SUM(returns[refund_amount]),
+    TREATAS(
+        CALCULATETABLE(
+            VALUES(fraud_cases[return_id]),
+            fraud_cases[risk_level] IN {"MEDIUM", "HIGH"}
+        ),
+        returns[return_id]
+    ),
+    returns[return_status] = "APPROVED"
+)
+
+// 11. Average Refund Value
+Average Refund Value = AVERAGE(returns[refund_amount])
+
+// 12. Average Price Difference
+Average Price Difference = 
+AVERAGE(fraud_cases[price_difference])

@@ -1,0 +1,91 @@
+{
+  "generated_at": "2026-09-21T19:35:04",
+  "source": "data/raw (synthetic generator, seed=42)",
+  "tables": [
+    {
+      "table": "customers",
+      "total_records": 50080,
+      "missing_values": {
+        "email": 300
+      },
+      "duplicate_records": 80,
+      "invalid_records": 0,
+      "valid_records": 50000,
+      "cleaning_actions": [
+        "80 duplicate rows on key ['customer_id'] dropped (kept first occurrence)"
+      ]
+    },
+    {
+      "table": "products",
+      "total_records": 10500,
+      "missing_values": {
+        "product_name": 40
+      },
+      "duplicate_records": 0,
+      "invalid_records": 0,
+      "valid_records": 10500,
+      "cleaning_actions": [
+        "15 products had non-positive price (invalid)"
+      ]
+    },
+    {
+      "table": "orders",
+      "total_records": 150946,
+      "missing_values": {
+        "delivery_date": 18026
+      },
+      "duplicate_records": 120,
+      "invalid_records": 0,
+      "valid_records": 150826,
+      "cleaning_actions": [
+        "120 duplicate rows on key ['order_id'] dropped (kept first occurrence)"
+      ]
+    },
+    {
+      "table": "order_items",
+      "total_records": 260722,
+      "missing_values": {},
+      "duplicate_records": 0,
+      "invalid_records": 434,
+      "valid_records": 260288,
+      "cleaning_actions": [
+        "40 rows had non-positive quantity (invalid)",
+        "394 rows quarantined: product_id not found in products (foreign-key violation)"
+      ]
+    },
+    {
+      "table": "returns",
+      "total_records": 25129,
+      "missing_values": {},
+      "duplicate_records": 0,
+      "invalid_records": 100,
+      "valid_records": 25029,
+      "cleaning_actions": [
+        "20 rows quarantined: order_id not found in orders (foreign-key violation)",
+        "78 rows quarantined: ordered_product_id not found in products (foreign-key violation)",
+        "2 rows quarantined: returned_product_id not found in products (foreign-key violation)",
+        "5816 returns have refund exceeding the price paid (kept for investigation - soft anomaly, not removed)"
+      ]
+    },
+    {
+      "table": "payments",
+      "total_records": 150826,
+      "missing_values": {},
+      "duplicate_records": 0,
+      "invalid_records": 0,
+      "valid_records": 150826,
+      "cleaning_actions": []
+    },
+    {
+      "table": "inventory",
+      "total_records": 52500,
+      "missing_values": {},
+      "duplicate_records": 0,
+      "invalid_records": 75,
+      "valid_records": 52425,
+      "cleaning_actions": [
+        "75 rows quarantined: product_id not found in products (foreign-key violation)"
+      ]
+    }
+  ]
+}
